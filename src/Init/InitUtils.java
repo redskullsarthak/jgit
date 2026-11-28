@@ -7,6 +7,8 @@ import FileUtils.FileUtils;
 
 public class InitUtils {
 
+
+
     public static boolean reqCheck(String caller, String... args) {
         if (Objects.equals(caller, "init")) {
             return args.length >= 2 && args[0] != null && args[1] != null;
@@ -27,6 +29,7 @@ public class InitUtils {
             String userPath = args[1];
             String fullPath = fu.jgit(userPath, null);
             String configsPath = fullPath + "/configs";
+
 
             if (fu.isFile(configsPath)) {
                 byte[] content = fu.readFileContent(configsPath);

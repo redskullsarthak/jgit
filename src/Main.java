@@ -2,6 +2,9 @@ import FileUtils.FileUtils;
 import Init.InitUtils;
 
 FileUtils fileUtils;
+public static String worktree = System.getProperty("user.dir");
+public static String gitPath = worktree + "/.jgit";
+public static String gitObjPath = gitPath + "/objects";
 
 void main(String [] args) {
     fileUtils = singleTon();

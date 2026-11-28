@@ -69,6 +69,20 @@ public class FileUtils {
         }
     }
 
+    public String readFileContentAndConvertToString(String path){
+        try{
+            byte [] content = Files.readAllBytes(Path.of(path));
+            StringBuilder sb = new StringBuilder();
+            for(byte b : content){
+                char c = (char) b;
+                sb.append(c);
+            }
+            return sb.toString();
+        }catch (IOException e){
+            throw new UncheckedIOException("failed to read file", e);
+        }
+    }
+
     public String writeToFile(String path , String toWrite) throws IOException {
         Files.writeString(Path.of(path), toWrite);
         StringBuilder writtenContent = new StringBuilder();
