@@ -1,13 +1,25 @@
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-void main() {
-    //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-    // to see how IntelliJ IDEA suggests fixing it.
-    IO.println(String.format("Hello and welcome!"));
+import FileUtils.FileUtils;
+import Init.InitUtils;
 
-    for (int i = 1; i <= 5; i++) {
-        //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-        // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-        IO.println("i = " + i);
+FileUtils fileUtils;
+
+void main(String [] args) {
+    fileUtils = singleTon();
+    if(args.length == 0){
+        return;
     }
+    if("init".equals(args[0])){
+        String userPath = System.getProperty("user.dir");
+        String [] finalargs = new String[2];
+        finalargs[0] = "init";
+        finalargs[1] = userPath;
+        InitUtils.init(fileUtils, finalargs);
+    }
+}
+
+FileUtils singleTon(){
+    if(fileUtils == null){
+        return new FileUtils();
+    }
+    return fileUtils;
 }

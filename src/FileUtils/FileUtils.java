@@ -1,10 +1,22 @@
+package FileUtils;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 
 public class FileUtils {
+
+    public String jgit(String workTree, String fullPath){
+        if(fullPath != null){
+            return createDirectory(fullPath);
+        }
+        String full = workTree + "/.jgit";
+        return createDirectory(full);
+    }
 
     public boolean isDirectory(String path) {
         return Files.isDirectory(Path.of(path));
@@ -36,11 +48,34 @@ public class FileUtils {
         }
     }
 
+    public String createDirectory(String path){
+        if(isDirectory(path)){
+            return path;
+        }
+        try {
+            Path p = Files.createDirectory(Path.of(path));
+            return p.toString();
+        }
+        catch (Exception e){
+           return "err";
+        }
+    }
+
     public byte[] readFileContent(String path) {
         try {
             return Files.readAllBytes(Path.of(path));
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to read file: " + path, e);
         }
+    }
+
+    public String writeToFile(String path , String toWrite) throws IOException {
+        Files.writeString(Path.of(path), toWrite);
+        StringBuilder writtenContent = new StringBuilder();
+        for(byte b : readFileContent(path)){
+            char c = (char) b;
+            writtenContent.append(c);
+        }
+        return writtenContent.toString();
     }
 }
