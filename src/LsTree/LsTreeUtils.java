@@ -14,13 +14,13 @@ public class LsTreeUtils {
             String path = nd.filePath;
             String mode = nd.mode;
             String sha = nd.sha;
-            DecompressorDTO transferDto = FileCompressorDecompressor.deCompressor(sha, JGitConfig.WORKTREE);
-            if(Objects.equals(transferDto.getObjectType(), "blob")){
-                blobFunctionExecutor(transferDto, path, args);
+            GitObject go = GitObjectFactory.generateDtoAndReturnSerializer(sha);
+            if(Objects.equals(go.getType(), "blob")){
+                blobFunctionExecutor(go.serializer(sha), path, args);
             }
             else{
-                if(Objects.equals(transferDto.getObjectType(), "tree")){
-                    walkTree(transferDto.getTreeStruct(), args);
+                if(Objects.equals(go.getType(), "tree")){
+                    walkTree(go.serializer(sha).getTreeStruct(), args);
                 }
             }
         }

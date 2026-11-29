@@ -5,6 +5,13 @@ import JGitConfig.JGitConfig;
 import java.util.Map;
 
 public interface GitObject {
+
+    public default DecompressorDTO getDecompressorDTO(){return null;};
+
+    public default String getType(){
+        return "";
+    }
+
     public default String customizeContent(Map<String, String> kvlm, String... args) {
         return null;
     }
