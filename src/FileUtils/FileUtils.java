@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public class FileUtils {
 
@@ -94,7 +95,25 @@ public class FileUtils {
         return writtenContent.toString();
     }
 
-    public void abc(){
-
+    public boolean dirCompare(String path1 , String originatingPath){
+        String [] prevPath = originatingPath.strip().split("/");
+        String [] forwardPath = path1.strip().split("/");
+        int index = 0;
+        StringBuilder s1 = new StringBuilder(), s2= new StringBuilder();
+        if(prevPath.length > forwardPath.length){
+            return false;
+        }
+        while(index < forwardPath.length){
+            if(Objects.equals(prevPath[index], forwardPath[index])){
+                s1.append('/').append(prevPath[index]);
+                s2.append('/').append(forwardPath[index++]);
+                if(isDirectory(s1.toString()) && isDirectory(s2.toString())){
+                    continue;
+                }
+                return false;
+            }
+            return false;
+        }
+        return true;
     }
 }

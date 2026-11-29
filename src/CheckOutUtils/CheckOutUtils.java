@@ -28,7 +28,7 @@ public class CheckOutUtils {
     /**
      * recursively generate files if not already present.
      * */
-    public void instantiateCommit(TreeLeafDTO treeLeafDTO){
+    public void instantiateCommit(TreeLeafDTO treeLeafDTO, String directory){
         List<TreeTuple> treeTupleList = treeLeafDTO.getLeaves();
         for(TreeTuple treeTuple : treeTupleList){
             String mode = treeTuple.mode;
@@ -42,7 +42,7 @@ public class CheckOutUtils {
             if(Objects.equals(type , "blob")){
                 DecompressorDTO blobContent = gitObject.getDecompressorDTO();
                 try {
-                    applyDelta(filePath, blobContent);
+                    applyDelta(filePath, blobContent, directory);
                 }
                 catch (Exception e){
                     System.out.println("error applying delta");
@@ -50,7 +50,7 @@ public class CheckOutUtils {
                 }
             }
             else {
-                instantiateCommit(gitObject.getDecompressorDTO().getTreeStruct());
+                instantiateCommit(gitObject.getDecompressorDTO().getTreeStruct(), directory);
             }
         }
     }
@@ -59,6 +59,7 @@ public class CheckOutUtils {
     public boolean checkOut(String commitSha, String ...args){
         GitObject gitCommit = GitObjectFactory.generateDtoAndReturnSerializer(commitSha);
         DecompressorDTO commitDecompressedDto = gitCommit.getDecompressorDTO();
+        String directoryPath = args [1];
         if(!Objects.equals(commitDecompressedDto.getObjectType(), "commit")){
             return false;
         }
@@ -73,11 +74,11 @@ public class CheckOutUtils {
             return false;
         }
         TreeLeafDTO treeLeafDTO = treeDecompressedDto.getTreeStruct();
-        instantiateCommit(treeLeafDTO);
+        instantiateCommit(treeLeafDTO, directoryPath);
         return true;
     }
 
-    public void applyDelta(String filePath, DecompressorDTO decompressorDTO) throws IOException {
+    public void applyDelta(String filePath, DecompressorDTO decompressorDTO, String directory) throws IOException {
         if(!Objects.equals(decompressorDTO.getObjectType(), "blob")){
             return;
         }
@@ -86,6 +87,7 @@ public class CheckOutUtils {
         if(Objects.equals(newFileContent, prevContent)){
             return;
         }
+        if(!JGitConfig.fileUtils.dirCompare(filePath, directory)) return;
         JGitConfig.fileUtils.writeToFile(filePath, newFileContent);
     }
 }
