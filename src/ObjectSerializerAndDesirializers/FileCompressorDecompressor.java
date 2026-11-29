@@ -6,6 +6,9 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
@@ -71,5 +74,48 @@ public class FileCompressorDecompressor {
         }
         content = builder.toString();
         return new DecompressorDTO(objType, length, content);
+    }
+
+    // for simplicity, message has null value for the message.
+    public static Map<String, String> kvlmParser(String content){
+        Map<String, String> map = new HashMap<>();
+        String [] contentSplit = content.split(" ");
+        if(contentSplit.length % 2 != 1){
+            return Collections.emptyMap();
+        }
+        int index = 0;
+        while(index < contentSplit.length - 1){
+            map.put(contentSplit[index++], index < contentSplit.length ? contentSplit[index++] : null);
+        }
+        return map;
+    }
+
+    public static String kvlmWriter(Map<String, String> kvlm){
+        StringBuilder content = new StringBuilder();
+        for(Map.Entry<String, String> entry : kvlm.entrySet()){
+            if(entry.getValue() != null){
+                content.append(entry.getKey()).append(" ").append(entry.getValue());
+                content.append('\n');
+            }
+            else {
+                content.append(entry.getKey());
+            }
+        }
+        return content.toString();
+    }
+
+    public static TreeLeafDTO  treeParser(String content){
+        String[] split = content.strip().split(" ");
+        TreeLeafDTO dto = new TreeLeafDTO();
+        int index = 0;
+        while(index<split.length){
+            TreeTuple t = new TreeTuple();
+            t.mode = split[index++];
+            String[] anotherSplit = split[index++].split("\\x00");
+            t.filePath = anotherSplit[0];
+            t.sha = anotherSplit[0];
+            dto.getLeaves().add(t);
+        }
+        return dto;
     }
 }
